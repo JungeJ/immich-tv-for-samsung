@@ -133,7 +133,12 @@ export function createAssetViewer(options: AssetViewerOptions): AssetViewerContr
     }
   });
   const context: ViewerContext = {
-    stillFade: createViewerStillFade(elements.assetViewerImage, elements.assetViewerImageOutgoing),
+    stillFade: createViewerStillFade(elements.assetViewerImage, elements.assetViewerImageOutgoing, {
+      backdrops: {
+        image: elements.assetViewerBackdrop,
+        outgoing: elements.assetViewerBackdropOutgoing
+      }
+    }),
     ...options,
     faces: createViewerFaces({
       currentAsset: () => (collection.isOpen() ? state.selectedAsset?.asset || null : null),
@@ -643,7 +648,13 @@ function renderAssetViewer(context: ViewerContext, index: number): void {
     state.recordedAssetId = asset.id;
     context.onAssetViewed?.(asset, source);
   }
-  renderViewerMetadata(elements, asset, context.settingsStore.load());
+  const settings = context.settingsStore.load();
+
+  elements.assetPlaceholder.setAttribute(
+    "data-blurred-background",
+    settings.showViewerBlurredBackground ? "on" : "off"
+  );
+  renderViewerMetadata(elements, asset, settings);
   renderViewerPlayControl(elements, asset, asset.type === "video");
   elements.assetPlaceholderSummary.textContent = formatViewerPositionLabel(
     index,

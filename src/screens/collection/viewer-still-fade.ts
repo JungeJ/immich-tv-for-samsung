@@ -1,5 +1,6 @@
 import type { AlbumAsset } from "../../domain/album";
 import { clearStill, showStill } from "../media-elements";
+import { syncViewerBackdrop } from "./viewer-backdrop";
 
 // Crossfades the viewer's still from one photo to the next (ADR 0005 update).
 // The outgoing picture is copied to a layer under the viewer image and stays
@@ -38,6 +39,9 @@ const windowTimers: ViewerStillFadeTimers = {
 };
 
 export type ViewerStillFadeOptions = {
+  // The blurred background behind each image (viewer-backdrop.ts), kept to
+  // the same picture as its image.
+  backdrops?: { image: HTMLImageElement; outgoing: HTMLImageElement };
   timers?: ViewerStillFadeTimers;
 };
 
@@ -47,6 +51,7 @@ export function createViewerStillFade(
   options: ViewerStillFadeOptions = {}
 ): ViewerStillFade {
   const timers = options.timers ?? windowTimers;
+  const backdrops = options.backdrops;
   let timerIds: number[] = [];
   let stopWaiting: (() => void) | null = null;
   // Bumped on every cancel, so a decode that settles late is ignored.
@@ -69,8 +74,16 @@ export function createViewerStillFade(
     stopWaiting = null;
   }
 
+  function syncBackdrops(): void {
+    if (backdrops) {
+      syncViewerBackdrop(image, backdrops.image);
+      syncViewerBackdrop(outgoing, backdrops.outgoing);
+    }
+  }
+
   function finish(): void {
     clearStill(outgoing);
+    syncBackdrops();
     outgoing.removeAttribute("data-fade");
     image.removeAttribute("data-fade");
   }
@@ -152,6 +165,7 @@ export function createViewerStillFade(
       if (!canFade) {
         finish();
         showStill(image, asset, url);
+        syncBackdrops();
         return;
       }
 
@@ -160,6 +174,7 @@ export function createViewerStillFade(
       outgoing.hidden = false;
       image.setAttribute("data-fade", "hidden");
       showStill(image, asset, url);
+      syncBackdrops();
       waitForDecode();
     },
     hasPicture() {
@@ -169,6 +184,7 @@ export function createViewerStillFade(
       cancel();
       finish();
       clearStill(image);
+      syncBackdrops();
     },
     destroy() {
       cancel();

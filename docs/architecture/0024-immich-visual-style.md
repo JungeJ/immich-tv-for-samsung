@@ -17,3 +17,16 @@ The app looked dated next to Immich itself: a bright landscape picture behind ev
 - The runtime file lists (build, static check, packaging) swap the background picture for the four font files.
 - Every new colour remains a token, so `scripts/check-contrast.mjs` keeps measuring the theme.
 - If a future Samsung TV renders web content above 1920×1080, the preview-versus-original decision should be measured again on that TV.
+
+## Update: blurred background behind standing photos
+
+**Context.** A standing photo on a landscape TV leaves two wide black bars. Rotating it fills the screen but shows it sideways, and zooming to fill crops heads and feet.
+
+**Decision.** The viewer puts a blurred, dimmed, enlarged copy of the photo behind it (`viewer-backdrop.ts`), as the album tiles already do. It is on by default and can be turned off under Settings › Display › Blurred background.
+
+**Reasoning and consequences.**
+
+- Each viewer image has a backdrop `<img>` right after it that uses the same URL, so the photo is decoded once for both. The backdrop drops its picture whenever its image does, so memory stays within the previous/current/next window.
+- The stylesheet shows a backdrop only while its image is shown, and fades it with the image's `data-fade`. A crossfade therefore carries the background along.
+- The backdrop is laid out at a quarter of the screen, blurred there, then scaled up four times. The TV blurs a small picture rather than a full-screen one, which keeps the crossfade light on the GPU.
+- Any photo that does not match 16:9 gets the background in its empty bars, not only standing photos.

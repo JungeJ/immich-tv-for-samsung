@@ -36,6 +36,8 @@ const elementIds: Record<keyof ViewerElements, string> = {
   assetViewerFacesStatus: "asset-viewer-faces-status",
   assetViewerImage: "asset-viewer-image",
   assetViewerImageOutgoing: "asset-viewer-image-outgoing",
+  assetViewerBackdrop: "asset-viewer-backdrop",
+  assetViewerBackdropOutgoing: "asset-viewer-backdrop-outgoing",
   assetViewerPlaceholder: "asset-viewer-placeholder",
   assetViewerPlaceholderMessage: "asset-viewer-placeholder-message",
   assetViewerPlay: "asset-viewer-play",
